@@ -332,12 +332,19 @@ paths:
                   submission:
                     submissionId: sub-lf-001
                     taskId: task-algebra-201
-                    type: MATH
-                    format: sympy
+                    format: math:sympy
                     content:
-                      expression: x**2 + 2*x + 1
+                      value: x**2 + 2*x + 1
                     submittedAt: '2025-12-16T09:30:00Z'
                     version: 1
+                  task:
+                    referenceSolution:
+                      value: x**2 + 2*x + 1
+                  user:
+                    type: LEARNER
+                    vendorExtensions:
+                      x-lf:
+                        conversationalStyle: Be concise, encouraging, and avoid giving the answer directly.
                   configuration:
                     vendorExtensions:
                       x-lf:
@@ -437,14 +444,14 @@ paths:
                       title: Correct, fully expanded
                       message: Your answer matches the fully expanded reference form.
                       awardedPoints: 1
+                      response:
+                        latex: x^{2} + 2x + 1
+                        sympy: x**2 + 2*x + 1
                       vendorExtensions:
                         x-lf:
                           matchedCase: 0
-                          responseLatex: x^{2} + 2x + 1
-                          responseSimplified: x**2 + 2*x + 1
-                          preSubmissionFeedback:
-                            latex: x^{2} + 2x + 1
-                            sympy: x**2 + 2*x + 1
+                          tags:
+                            - expanded_form
         '202':
           $ref: '#/components/responses/202-Accepted'
         '400':
@@ -708,25 +715,26 @@ paths:
                       content: Can you give me a hint for converting 11010 from binary to decimal?
                   user:
                     type: LEARNER
+                    taskProgress:
+                      timeSpentOnQuestion: 58 minutes
+                      accessStatus: too much time spent on this question today.
+                      markedDone: This question is still being worked on.
+                      currentPart:
+                        position: 0
+                        timeSpentOnPart: 37 minutes
+                        markedDone: This part is not marked done.
+                        responseAreas:
+                          - position: 0
+                            responseType: NUMBER
+                            totalSubmissions: 1
+                            wrongSubmissions: 1
+                            latestSubmission:
+                              submission: 1
+                              feedback: Incorrect
+                              answer: '26'
                     vendorExtensions:
                       x-lf:
                         conversationalStyle: Be concise, encouraging, and avoid giving the answer directly.
-                        taskProgress:
-                          timeSpentOnQuestion: 58 minutes
-                          accessStatus: too much time spent on this question today.
-                          markedDone: This question is still being worked on.
-                          currentPart:
-                            position: 0
-                            timeSpentOnPart: 37 minutes
-                            markedDone: This part is not marked done.
-                            responseAreas:
-                              - responseType: NUMBER
-                                totalSubmissions: 1
-                                wrongSubmissions: 1
-                                latestSubmission:
-                                  submission: 1
-                                  feedback: Incorrect
-                                  answer: '26'
                   context:
                     vendorExtensions:
                       x-lf:
@@ -816,9 +824,11 @@ paths:
                       role: ASSISTANT
                       content: Think about what each binary digit represents as a power of 2, starting from the right. Try adding up the values of the digits that are 1.
                     metadata:
-                      summary: Student asked for a hint converting binary to decimal; explained positional place values without giving the final answer.
-                      conversationalStyle: Be concise, encouraging, and avoid giving the answer directly.
-                      processingTimeMs: 842
+                      vendorExtensions:
+                        x-lf:
+                          summary: Student asked for a hint converting binary to decimal; explained positional place values without giving the final answer.
+                          conversationalStyle: Be concise, encouraging, and avoid giving the answer directly.
+                          processingTimeMs: 842
         '400':
           $ref: '#/components/responses/400-BadRequest-2'
         '403':
@@ -1107,13 +1117,15 @@ components:
             - 'null'
           description: Optional information about the user's progress on this task/topic.
           additionalProperties: true
+          allOf:
+            - $ref: '#/components/schemas/ChatTaskProgress'
         vendorExtensions:
           description: |
             Optional vendor/platform-specific user data namespaced under x-<platform-slug> keys. See VendorExtensions.yml for details.
           $ref: '#/components/schemas/VendorExtensions'
           properties:
             x-lf:
-              $ref: '#/components/schemas/ChatUserXLf'
+              $ref: '#/components/schemas/UserXLf'
     NumericGrade:
       title: Numeric Grade
       type: object
@@ -1642,11 +1654,9 @@ components:
           allOf:
             - $ref: '#/components/schemas/FormattedContent'
         vendorExtensions:
-          type:
-            - object
-            - 'null'
-          description: Optional vendor/platform-specific data. Not part of the core µEd-api Feedback schema — attached here by convention. See lf-mued-extensions' README.
-          additionalProperties: true
+          description: |
+            Optional vendor/platform-specific data for this feedback item, namespaced under x-<platform-slug> keys. See VendorExtensions.yml for details. For example, Lambda Feedback reports the index of the matched case from its "cases" configuration as vendorExtensions.x-lf.matchedCase.
+          $ref: '#/components/schemas/VendorExtensions'
           properties:
             x-lf:
               $ref: '#/components/schemas/FeedbackXLf'
@@ -1980,21 +1990,9 @@ components:
               description: |
                 Optional vendor/platform-specific response data namespaced under x-<platform-slug> keys. See VendorExtensions.yml for details.
               $ref: '#/components/schemas/VendorExtensions'
-            summary:
-              type:
-                - string
-                - 'null'
-              description: Updated running conversation summary, echoing/superseding the request-side summary.
-            conversationalStyle:
-              type:
-                - string
-                - 'null'
-              description: Free-text conversational style used or inferred for this response.
-            processingTimeMs:
-              type:
-                - number
-                - 'null'
-              description: Server-side processing time for generating this response, in milliseconds.
+              properties:
+                x-lf:
+                  $ref: '#/components/schemas/ChatMetadataXLf'
     ChatCapabilities:
       type: object
       description: Capabilities of the chat service.
@@ -2103,11 +2101,8 @@ components:
           type:
             - object
             - 'null'
-          description: The problem set the current question belongs to.
-          required:
-            - title
-            - number
-            - description
+          description: |
+            The problem set the current question belongs to. Any field may be missing if the set does not have it.
           properties:
             title:
               type: string
@@ -2116,7 +2111,9 @@ components:
               type: integer
               description: Ordinal number of the set.
             description:
-              type: string
+              type:
+                - string
+                - 'null'
               description: Description of the set.
         question:
           type:
@@ -2125,6 +2122,31 @@ components:
           description: The question currently in scope for the conversation.
           allOf:
             - $ref: '#/components/schemas/ChatQuestion'
+    ChatMetadataXLf:
+      type: object
+      description: |
+        Lambda Feedback's fields on a Chat response, namespaced under `metadata.vendorExtensions.x-lf`.
+      additionalProperties: true
+      examples:
+        - summary: Student asked for a hint converting binary to decimal; explained positional place values without giving the final answer.
+          conversationalStyle: Be concise, encouraging, and avoid giving the answer directly.
+          processingTimeMs: 842
+      properties:
+        summary:
+          type:
+            - string
+            - 'null'
+          description: Updated running conversation summary, echoing/superseding the request-side summary.
+        conversationalStyle:
+          type:
+            - string
+            - 'null'
+          description: Free-text conversational style used or inferred for this response.
+        processingTimeMs:
+          type:
+            - number
+            - 'null'
+          description: Server-side processing time for generating this response, in milliseconds.
     ChatQuestion:
       type: object
       description: The question currently in scope for the conversation.
@@ -2139,10 +2161,14 @@ components:
           type: integer
           description: Ordinal number of the question within its set.
         guidance:
-          type: string
+          type:
+            - string
+            - 'null'
           description: Guidance text shown to the learner for this question.
         content:
-          type: string
+          type:
+            - string
+            - 'null'
           description: Top-level question content/prompt.
         estimatedTime:
           type: string
@@ -2160,7 +2186,7 @@ components:
       properties:
         position:
           type: integer
-          description: Ordinal position of this part within the question.
+          description: Zero-based position of this part within the question.
         content:
           type: string
           description: Part-specific content shown to the learner.
@@ -2183,16 +2209,19 @@ components:
           type:
             - array
             - 'null'
-          description: Response areas contained in this part, or null if this part has none.
+          description: |
+            Response areas contained in this part, or null if this part has none. An individual item may also be null.
           items:
-            $ref: '#/components/schemas/ChatResponseArea'
+            oneOf:
+              - $ref: '#/components/schemas/ChatResponseArea'
+              - type: 'null'
     ChatResponseArea:
       type: object
-      description: A single response area within a question part, or null if the part has none.
+      description: A single response area within a question part.
       properties:
         position:
           type: integer
-          description: Ordinal position of this response area within its part.
+          description: Zero-based position of this response area within its part.
         responseType:
           type: string
           description: Identifier for the kind of response expected (evaluation-function-specific).
@@ -2205,7 +2234,24 @@ components:
     ChatTaskProgress:
       type: object
       description: |
-        The learner's progress on the current question, as tracked by LF's client-backend.
+        Lambda Feedback's shape for the core `User.taskProgress` field: the learner's progress on the current question. µEd already has this field (it is open, with no fixed shape), so it is not under `vendorExtensions.x-lf`.
+      examples:
+        - timeSpentOnQuestion: 58 minutes
+          accessStatus: too much time spent on this question today.
+          markedDone: This question is still being worked on.
+          currentPart:
+            position: 0
+            timeSpentOnPart: 37 minutes
+            markedDone: This part is not marked done.
+            responseAreas:
+              - position: 0
+                responseType: NUMBER
+                totalSubmissions: 1
+                wrongSubmissions: 1
+                latestSubmission:
+                  submission: 1
+                  feedback: Incorrect
+                  answer: '26'
       properties:
         timeSpentOnQuestion:
           type:
@@ -2235,7 +2281,7 @@ components:
       properties:
         position:
           type: integer
-          description: Ordinal position of the current part.
+          description: Zero-based position of the current part within the question.
         timeSpentOnPart:
           type: string
           description: Free-text elapsed time spent on this part (not a fixed duration format).
@@ -2249,6 +2295,9 @@ components:
           items:
             type: object
             properties:
+              position:
+                type: integer
+                description: Zero-based position of this response area within the current part.
               responseType:
                 type: string
                 description: Identifier for the kind of response expected (evaluation-function-specific).
@@ -2270,47 +2319,10 @@ components:
                     description: Feedback returned for the latest submission. Shape depends on responseType.
                   answer:
                     description: Reference answer used to grade the latest submission, if disclosed.
-    ChatUserXLf:
-      type: object
-      description: |
-        Lambda Feedback's per-user fields, namespaced under `user.vendorExtensions.x-lf` on a Chat request. Carries the learner's conversational-style preference and their progress on the current task, as tracked by LF's client-backend.
-      additionalProperties: true
-      examples:
-        - conversationalStyle: Be concise, encouraging, and avoid giving the answer directly.
-          taskProgress:
-            timeSpentOnQuestion: 58 minutes
-            accessStatus: too much time spent on this question today.
-            markedDone: This question is still being worked on.
-            currentPart:
-              position: 0
-              timeSpentOnPart: 37 minutes
-              markedDone: This part is not marked done.
-              responseAreas:
-                - responseType: NUMBER
-                  totalSubmissions: 1
-                  wrongSubmissions: 1
-                  latestSubmission:
-                    submission: 1
-                    feedback: Incorrect
-                    answer: '26'
-      properties:
-        conversationalStyle:
-          type:
-            - string
-            - 'null'
-          description: |
-            Free-text description of the learner's preferred conversational style, managed by the LLM itself rather than drawn from a fixed enum.
-        taskProgress:
-          type:
-            - object
-            - 'null'
-          description: The learner's progress on the current question.
-          allOf:
-            - $ref: '#/components/schemas/ChatTaskProgress'
     EvaluateCase:
       type: object
       description: |
-        A single grading case: an expected answer to match against, the mark awarded on match, and optional feedback/display metadata.
+        A single grading case: an expected answer to match against, the mark awarded on match, and optional feedback/display metadata. Cases are only checked when the main evaluation marks the submission incorrect. They are tried in order and the first match wins. The matching case's zero-based index is returned as `matchedCase` (see FeedbackXLf.yml).
       required:
         - answer
         - mark
@@ -2322,11 +2334,13 @@ components:
           type:
             - string
             - 'null'
-          description: Optional feedback text shown when this case matches.
+          description: |
+            Feedback text shown when this case matches. The evaluation layer skips a case that has no `feedback` key, with a warning, so send it even if empty.
         mark:
           type: number
           format: double
-          description: Mark awarded when this case matches.
+          description: |
+            Mark awarded when this case matches. A non-zero mark turns the result correct, zero keeps it incorrect.
         color:
           type:
             - string
@@ -2336,8 +2350,14 @@ components:
           type:
             - object
             - 'null'
-          description: Optional case-specific parameters passed to the evaluation function.
+          description: |
+            Optional case-specific parameters. They are merged over `gradeParams` when this case is evaluated.
           additionalProperties: true
+          properties:
+            override_eval_feedback:
+              type: boolean
+              description: |
+                If true, the case's feedback is shown together with the evaluation function's own feedback, instead of replacing it.
     EvaluateConfigurationXLf:
       type: object
       description: |
@@ -2414,50 +2434,61 @@ components:
     FeedbackXLf:
       type: object
       description: |
-        Lambda Feedback's grading-detail fields for a single Feedback item, namespaced under `vendorExtensions.x-lf`. µEd-api's Feedback.yml does not declare a `vendorExtensions` $ref of its own; these fields attach by convention under Feedback's existing open (additionalProperties) shape rather than through the formal VendorExtensions.yml mechanism.
+        Lambda Feedback's grading-detail fields for a single Feedback item, namespaced under `vendorExtensions.x-lf`. Normalised renderings of the response (LaTeX, simplified SymPy) and pre-submission preview content are not here: they go in the core `Feedback.response` field, keyed by format (for example `{ latex: "...", sympy: "..." }`). Any other keys an evaluation function returns in its result are passed through here as extra properties.
       additionalProperties: true
       examples:
         - matchedCase: 0
-          responseLatex: x^{2} + 2x + 1
-          responseSimplified: x**2 + 2*x + 1
-          preSubmissionFeedback:
-            latex: x^{2} + 2x + 1
-            sympy: x**2 + 2*x + 1
+          tags:
+            - expanded_form
       properties:
         matchedCase:
           type:
             - integer
+            - 'null'
+          minimum: 0
+          description: |
+            Zero-based index, in the request's `cases` array (see EvaluateCase.yml), of the first case that matched the submission. Null or absent if no case matched.
+        tags:
+          type:
+            - array
+            - 'null'
+          description: |
+            Optional tags the evaluation function attaches to this result, for example to label the kind of mistake. Values are defined by each evaluation function.
+          items:
+            type: string
+        warnings:
+          type:
+            - array
+            - 'null'
+          description: |
+            Optional problems found while checking the request's `cases`, for example a case missing its `feedback` key or a case whose evaluation raised an error. They do not change the result.
+          items:
+            type: object
+            properties:
+              case:
+                type: integer
+                minimum: 0
+                description: Zero-based index of the case the warning is about, if it is about one case.
+              message:
+                type: string
+                description: Description of the problem.
+              detail:
+                type: string
+                description: Optional extra detail, such as the error raised.
+    UserXLf:
+      type: object
+      description: |
+        Lambda Feedback's per-user fields, namespaced under `user.vendorExtensions.x-lf`. µEd uses the same `User` schema on both `/chat` and `/evaluate`, so these fields apply to both. The learner's progress is not here: it goes in the core `User.taskProgress` field (see ChatTaskProgress.yml).
+      additionalProperties: true
+      examples:
+        - conversationalStyle: Be concise, encouraging, and avoid giving the answer directly.
+      properties:
+        conversationalStyle:
+          type:
             - string
             - 'null'
           description: |
-            Index or identifier of the grading case (see EvaluateCase.yml) that matched the submission, if any.
-        responseLatex:
-          type:
-            - string
-            - 'null'
-          description: Optional LaTeX rendering of the parsed/interpreted response.
-        responseSimplified:
-          type:
-            - string
-            - 'null'
-          description: Optional simplified/normalized form of the response.
-        preSubmissionFeedback:
-          type:
-            - object
-            - 'null'
-          description: |
-            Optional preview-only feedback shown before a final submission is committed. Not present on final (non-preview) evaluations.
-          properties:
-            latex:
-              type:
-                - string
-                - 'null'
-              description: Optional LaTeX preview of the interpreted response.
-            sympy:
-              type:
-                - string
-                - 'null'
-              description: Optional SymPy-expression preview of the interpreted response.
+            Free-text description of the learner's preferred conversational style, managed by the LLM itself rather than drawn from a fixed enum. Use this instead of the core `preference.tone`, which only allows `FORMAL`, `NEUTRAL` or `FRIENDLY`.
   responses:
     202-Accepted:
       description: Request accepted for asynchronous evaluation processing.
