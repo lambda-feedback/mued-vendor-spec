@@ -1,11 +1,7 @@
 type: object
 description: >
-  Lambda Feedback's fields on a Chat response. These are documented as a
-  convention only: µEd-api's ChatResponse.yml declares `metadata` as an
-  already-open (`additionalProperties: true`) bag with no `vendorExtensions`
-  $ref of its own, so these 3 fields live directly under
-  `ChatResponse.metadata` rather than under a nested
-  `vendorExtensions.x-lf` key.
+  Lambda Feedback's fields on a Chat response, namespaced under
+  `metadata.vendorExtensions.x-lf`.
 additionalProperties: true
 examples:
   - summary: "Student asked for a hint converting binary to decimal; explained positional place values without giving the final answer."

@@ -8,7 +8,9 @@ Lambda Feedback's own vendor-extension schema fragments for the
 
 µEd-api defines a generic, open-ended extension point —
 `vendorExtensions` — attached to `ChatRequest.context`,
-`ChatRequest.configuration`, `EvaluateRequest.configuration`, and `User`.
+`ChatRequest.configuration`, `EvaluateRequest.configuration` and `User` on
+requests, and to each `Feedback` item and `ChatResponse.metadata` on
+responses.
 Vendors namespace their own fields under a single top-level key,
 `x-<platform-slug>`, inside `vendorExtensions` (OpenAPI Specification
 Extensions style). µEd-api does not define, host, or validate any
@@ -45,9 +47,10 @@ concept, in the same style as µEd-api's own `paths/**/schemas/*.yml`
 | Fragment | Attaches to | Side |
 |---|---|---|
 | `EvaluateConfigurationXLf.yml` (+ `EvaluateCase.yml`, `EvaluateSymbol.yml`) | `EvaluateRequest.configuration.vendorExtensions.x-lf` | request |
-| `FeedbackXLf.yml` | a `Feedback` item's `vendorExtensions.x-lf` | response |
+| `FeedbackXLf.yml` | a `Feedback` item's `vendorExtensions.x-lf` (LaTeX, simplified and preview renderings go in core `Feedback.response` instead) | response |
 | `ChatContextXLf.yml` (+ `ChatQuestion.yml`, `ChatQuestionPart.yml`, `ChatResponseArea.yml`) | `ChatRequest.context.vendorExtensions.x-lf` | request |
-| `ChatUserXLf.yml` (+ `ChatTaskProgress.yml`, `ChatTaskProgressPart.yml`) | `ChatRequest.user.vendorExtensions.x-lf` | request |
+| `UserXLf.yml` | `User.vendorExtensions.x-lf` (on both `/chat` and `/evaluate`) | request |
+| `ChatTaskProgress.yml` (+ `ChatTaskProgressPart.yml`) | core `User.taskProgress` (not under `x-lf`: µEd already has this open field) | request |
 | `ChatMetadataXLf.yml` | `ChatResponse.metadata.vendorExtensions.x-lf` | response |
 
 ## Current limitations

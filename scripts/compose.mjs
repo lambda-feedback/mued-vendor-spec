@@ -105,7 +105,7 @@ function requireProp(obj, key, contextLabel) {
 
 // 4. Splice x-lf into each known vendorExtensions attachment point.
 
-// User.vendorExtensions -> x-lf: ChatUserXLf
+// User.vendorExtensions -> x-lf: UserXLf
 {
   const user = requireSchema("User");
   const vendorExtensions = requireProp(
@@ -114,7 +114,7 @@ function requireProp(obj, key, contextLabel) {
     "components.schemas.User",
   );
   vendorExtensions.properties = {
-    "x-lf": { $ref: "#/components/schemas/ChatUserXLf" },
+    "x-lf": { $ref: "#/components/schemas/UserXLf" },
   };
 }
 
@@ -234,7 +234,7 @@ addExample(
       ],
       user: {
         type: "LEARNER",
-        vendorExtensions: { "x-lf": fragments.ChatUserXLf.examples[0] },
+        vendorExtensions: { "x-lf": fragments.UserXLf.examples[0] },
       },
       context: {
         vendorExtensions: { "x-lf": fragments.ChatContextXLf.examples[0] },

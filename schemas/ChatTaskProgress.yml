@@ -1,7 +1,26 @@
 type: object
 description: >
-  The learner's progress on the current question, as tracked by Lambda
-  Feedback.
+  Lambda Feedback's shape for the core `User.taskProgress` field: the
+  learner's progress on the current question. µEd already has this field
+  (it is open, with no fixed shape), so it is not under
+  `vendorExtensions.x-lf`.
+examples:
+  - timeSpentOnQuestion: 58 minutes
+    accessStatus: too much time spent on this question today.
+    markedDone: This question is still being worked on.
+    currentPart:
+      position: 0
+      timeSpentOnPart: 37 minutes
+      markedDone: This part is not marked done.
+      responseAreas:
+        - position: 0
+          responseType: NUMBER
+          totalSubmissions: 1
+          wrongSubmissions: 1
+          latestSubmission:
+            submission: 1
+            feedback: Incorrect
+            answer: "26"
 properties:
   timeSpentOnQuestion:
     type:

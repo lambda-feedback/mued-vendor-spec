@@ -1,0 +1,20 @@
+type: object
+description: >
+  Lambda Feedback's per-user fields, namespaced under
+  `user.vendorExtensions.x-lf`. µEd uses the same `User` schema on both
+  `/chat` and `/evaluate`, so these fields apply to both. The learner's
+  progress is not here: it goes in the core `User.taskProgress` field
+  (see ChatTaskProgress.yml).
+additionalProperties: true
+examples:
+  - conversationalStyle: "Be concise, encouraging, and avoid giving the answer directly."
+properties:
+  conversationalStyle:
+    type:
+      - string
+      - "null"
+    description: >
+      Free-text description of the learner's preferred conversational
+      style, managed by the LLM itself rather than drawn from a fixed
+      enum. Use this instead of the core `preference.tone`, which only
+      allows `FORMAL`, `NEUTRAL` or `FRIENDLY`.

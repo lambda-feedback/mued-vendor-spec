@@ -1,18 +1,17 @@
 type: object
 description: >
   Lambda Feedback's grading-detail fields for a single Feedback item,
-  namespaced under `vendorExtensions.x-lf`. µEd-api's Feedback.yml does
-  not declare a `vendorExtensions` $ref of its own; these fields attach
-  by convention under Feedback's existing open (additionalProperties)
-  shape rather than through the formal VendorExtensions.yml mechanism.
+  namespaced under `vendorExtensions.x-lf`. Normalised renderings of the
+  response (LaTeX, simplified SymPy) and pre-submission preview content
+  are not here: they go in the core `Feedback.response` field, keyed by
+  format (for example `{ latex: "...", sympy: "..." }`). Any other keys an
+  evaluation function returns in its result are passed through here as
+  extra properties.
 additionalProperties: true
 examples:
   - matchedCase: 0
-    responseLatex: "x^{2} + 2x + 1"
-    responseSimplified: "x**2 + 2*x + 1"
-    preSubmissionFeedback:
-      latex: "x^{2} + 2x + 1"
-      sympy: "x**2 + 2*x + 1"
+    tags:
+      - expanded_form
 properties:
   matchedCase:
     type:
@@ -23,31 +22,34 @@ properties:
       Zero-based index, in the request's `cases` array (see
       EvaluateCase.yml), of the first case that matched the submission.
       Null or absent if no case matched.
-  responseLatex:
+  tags:
     type:
-      - string
-      - "null"
-    description: Optional LaTeX rendering of the parsed/interpreted response.
-  responseSimplified:
-    type:
-      - string
-      - "null"
-    description: Optional simplified/normalized form of the response.
-  preSubmissionFeedback:
-    type:
-      - object
+      - array
       - "null"
     description: >
-      Optional preview-only feedback shown before a final submission is
-      committed. Not present on final (non-preview) evaluations.
-    properties:
-      latex:
-        type:
-          - string
-          - "null"
-        description: Optional LaTeX preview of the interpreted response.
-      sympy:
-        type:
-          - string
-          - "null"
-        description: Optional SymPy-expression preview of the interpreted response.
+      Optional tags the evaluation function attaches to this result, for
+      example to label the kind of mistake. Values are defined by each
+      evaluation function.
+    items:
+      type: string
+  warnings:
+    type:
+      - array
+      - "null"
+    description: >
+      Optional problems found while checking the request's `cases`, for
+      example a case missing its `feedback` key or a case whose evaluation
+      raised an error. They do not change the result.
+    items:
+      type: object
+      properties:
+        case:
+          type: integer
+          minimum: 0
+          description: Zero-based index of the case the warning is about, if it is about one case.
+        message:
+          type: string
+          description: Description of the problem.
+        detail:
+          type: string
+          description: Optional extra detail, such as the error raised.
