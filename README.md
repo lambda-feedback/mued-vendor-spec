@@ -79,7 +79,8 @@ that matches it.
 
 [`composed/openapi.yml`](composed/openapi.yml) is a generated,
 single-file OpenAPI document: µEd-api's full bundled spec with these
-fragments spliced into every `vendorExtensions` attachment point. It's
+fragments spliced into every `vendorExtensions` attachment point, and
+LF's shape for the core `User.taskProgress` field. It's
 a demo/preview artifact, not part of µEd-api's canonical spec — µEd-api itself can never bake in one vendor's
 shape, since `vendorExtensions` has to stay generic for every vendor.
 Open it in Swagger UI, Redocly, or Stoplight to see the full
@@ -98,9 +99,10 @@ It's produced by [`scripts/compose.mjs`](scripts/compose.mjs), which:
    at an existing one),
 2. loads every fragment in `schemas/`,
 3. adds them to the spec's `components.schemas`, and
-4. splices an `x-lf` reference into each known `vendorExtensions` site
-   (erroring out if the upstream shape it expects has moved, rather than
-   silently producing something wrong).
+4. splices an `x-lf` reference into each known `vendorExtensions` site,
+   and `ChatTaskProgress` into `User.taskProgress` (erroring out if the
+   upstream shape it expects has moved, rather than silently producing
+   something wrong).
 
 ### Regenerating locally
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Composes a demo OpenAPI document showing µEd-api's spec with Lambda
 // Feedback's x-lf vendor-extension fields spliced into every
-// vendorExtensions attachment point (plus the two conventions documented
-// in the README that don't use a formal vendorExtensions $ref).
+// vendorExtensions attachment point, plus LF's shape for the core
+// User.taskProgress field.
 //
 // Input: a bundled mEd-api openapi.yml (single file, no external $refs —
 // produce one with `npm run bundle` in a checkout of mued-api/spec).
@@ -66,15 +66,10 @@ for (const name of Object.keys(fragments)) {
   rewriteRefs(fragments[name]);
 }
 
-// 3. Merge fragments into the spec's components.schemas — except
-//    ChatMetadataXLf, whose properties get flattened directly into
-//    ChatResponse.metadata below rather than $ref'd, so registering it as
-//    a component would just trip Redocly's no-unused-components rule.
-const flattenedOnly = new Set(["ChatMetadataXLf"]);
+// 3. Merge fragments into the spec's components.schemas.
 spec.components = spec.components || {};
 spec.components.schemas = spec.components.schemas || {};
 for (const [name, schema] of Object.entries(fragments)) {
-  if (flattenedOnly.has(name)) continue;
   if (spec.components.schemas[name]) {
     throw new Error(
       `Component name collision: "${name}" already exists in the mEd-api spec. ` +
@@ -154,25 +149,20 @@ function requireProp(obj, key, contextLabel) {
   };
 }
 
-// Feedback has no vendorExtensions slot of its own in mEd-api core — add one
-// by convention, matching FeedbackXLf.yml's own documented attachment point.
+// Feedback.vendorExtensions -> x-lf: FeedbackXLf
 {
   const feedback = requireSchema("Feedback");
-  feedback.properties = feedback.properties || {};
-  feedback.properties.vendorExtensions = {
-    type: ["object", "null"],
-    description:
-      "Optional vendor/platform-specific data. Not part of the core µEd-api " +
-      "Feedback schema — attached here by convention. See lf-mued-extensions' README.",
-    additionalProperties: true,
-    properties: {
-      "x-lf": { $ref: "#/components/schemas/FeedbackXLf" },
-    },
+  const vendorExtensions = requireProp(
+    feedback,
+    "vendorExtensions",
+    "components.schemas.Feedback",
+  );
+  vendorExtensions.properties = {
+    "x-lf": { $ref: "#/components/schemas/FeedbackXLf" },
   };
 }
 
-// ChatResponse.metadata -> merge LF's fields directly (not nested under
-// x-lf), per ChatMetadataXLf.yml's own documented convention.
+// ChatResponse.metadata.vendorExtensions -> x-lf: ChatMetadataXLf
 {
   const chatResponse = requireSchema("ChatResponse");
   const metadata = requireProp(
@@ -180,8 +170,27 @@ function requireProp(obj, key, contextLabel) {
     "metadata",
     "components.schemas.ChatResponse",
   );
-  metadata.properties = metadata.properties || {};
-  Object.assign(metadata.properties, fragments.ChatMetadataXLf.properties);
+  const vendorExtensions = requireProp(
+    metadata,
+    "vendorExtensions",
+    "components.schemas.ChatResponse.properties.metadata",
+  );
+  vendorExtensions.properties = {
+    "x-lf": { $ref: "#/components/schemas/ChatMetadataXLf" },
+  };
+}
+
+// User.taskProgress (core, open object) -> LF's shape: ChatTaskProgress.
+// Not under x-lf: µEd-api already has this field, it just leaves its shape
+// open.
+{
+  const user = requireSchema("User");
+  const taskProgress = requireProp(
+    user,
+    "taskProgress",
+    "components.schemas.User",
+  );
+  taskProgress.allOf = [{ $ref: "#/components/schemas/ChatTaskProgress" }];
 }
 
 // 5. Inject example request/response payloads showing x-lf populated,
@@ -234,6 +243,7 @@ addExample(
       ],
       user: {
         type: "LEARNER",
+        taskProgress: fragments.ChatTaskProgress.examples[0],
         vendorExtensions: { "x-lf": fragments.UserXLf.examples[0] },
       },
       context: {
@@ -243,7 +253,7 @@ addExample(
   },
 );
 
-// Chat response: metadata carrying LF's flat response-side fields.
+// Chat response: metadata.vendorExtensions.x-lf populated.
 addExample(
   requireExamplesMap("/chat", "post", "responses", "200"),
   "chatWithLfExtensionsResponse",
@@ -255,12 +265,15 @@ addExample(
         content:
           "Think about what each binary digit represents as a power of 2, starting from the right. Try adding up the values of the digits that are 1.",
       },
-      metadata: fragments.ChatMetadataXLf.examples[0],
+      metadata: {
+        vendorExtensions: { "x-lf": fragments.ChatMetadataXLf.examples[0] },
+      },
     },
   },
 );
 
-// Evaluate request: configuration.vendorExtensions.x-lf populated.
+// Evaluate request: configuration.vendorExtensions.x-lf and
+// user.vendorExtensions.x-lf populated.
 addExample(
   requireExamplesMap("/evaluate", "post", "requestBody"),
   "withLfExtensions",
@@ -271,11 +284,17 @@ addExample(
       submission: {
         submissionId: "sub-lf-001",
         taskId: "task-algebra-201",
-        type: "MATH",
-        format: "sympy",
-        content: { expression: "x**2 + 2*x + 1" },
+        format: "math:sympy",
+        content: { value: "x**2 + 2*x + 1" },
         submittedAt: "2025-12-16T09:30:00Z",
         version: 1,
+      },
+      task: {
+        referenceSolution: { value: "x**2 + 2*x + 1" },
+      },
+      user: {
+        type: "LEARNER",
+        vendorExtensions: { "x-lf": fragments.UserXLf.examples[0] },
       },
       configuration: {
         vendorExtensions: {
@@ -286,7 +305,8 @@ addExample(
   },
 );
 
-// Evaluate response: one Feedback item's vendorExtensions.x-lf populated.
+// Evaluate response: one Feedback item with core `response` renderings and
+// vendorExtensions.x-lf populated.
 addExample(
   requireExamplesMap("/evaluate", "post", "responses", "200"),
   "exampleResponseWithLfExtensions",
@@ -298,6 +318,10 @@ addExample(
         title: "Correct, fully expanded",
         message: "Your answer matches the fully expanded reference form.",
         awardedPoints: 1.0,
+        response: {
+          latex: "x^{2} + 2x + 1",
+          sympy: "x**2 + 2*x + 1",
+        },
         vendorExtensions: { "x-lf": fragments.FeedbackXLf.examples[0] },
       },
     ],
