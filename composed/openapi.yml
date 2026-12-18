@@ -366,6 +366,8 @@ paths:
                           alpha:
                             latex: \alpha
                             aliases: []
+                        submissionContext:
+                          submissionsPerStudentPerResponseArea: 2
       responses:
         '200':
           description: Successfully generated feedback.
@@ -720,11 +722,11 @@ paths:
                       accessStatus: too much time spent on this question today.
                       markedDone: This question is still being worked on.
                       currentPart:
-                        position: 0
+                        position: 1
                         timeSpentOnPart: 37 minutes
                         markedDone: This part is not marked done.
                         responseAreas:
-                          - position: 0
+                          - position: 1
                             responseType: NUMBER
                             totalSubmissions: 1
                             wrongSubmissions: 1
@@ -745,18 +747,22 @@ paths:
                           description: Introductory binary and number systems.
                         question:
                           title: Binary Numbers
-                          number: 0
+                          number: 1
                           guidance: Convert the given binary number to its decimal equivalent.
                           content: Convert the following binary number to decimal.
                           estimatedTime: 5-10 minutes
                           parts:
-                            - position: 0
+                            - position: 1
                               content: What is $11010_2$ in decimal?
                               answerContent: '26'
-                              workedSolutionSections: []
+                              workedSolutionSections:
+                                - id: 3f2b6c1e-8a4d-4f7e-9b1a-2c5d7e9f0a11
+                                  position: 1
+                                  title: Place values
+                                  content: $11010_2 = 16 + 8 + 2 = 26$
                               structuredTutorialSections: []
                               responseAreas:
-                                - position: 0
+                                - position: 1
                                   responseType: NUMBER
                                   answer: 26
                                   preResponseText: $11010_2 =$
@@ -2068,7 +2074,7 @@ components:
     ChatContextXLf:
       type: object
       description: |
-        Lambda Feedback's conversational-context fields, namespaced under `context.vendorExtensions.x-lf` on a Chat request. Carries the running conversation summary plus the LF module/set/question the conversation is scoped to. Module/set/question have no stable IDs on the wire today (see this repo's README, "Current limitations") — only positional `number`/`position` values are available.
+        Lambda Feedback's conversational-context fields, namespaced under `context.vendorExtensions.x-lf` on a Chat request. Carries the running conversation summary plus the LF module/set/question the conversation is scoped to. Module/set/question have no stable IDs on the wire today (see this repo's README, "Current limitations") — only positional `number`/`position` values are available. <br><br> Every `number` and `position` in the chat context and task progress is one-based, as shown to learners. Lambda Feedback stores them from 0 and adds 1 before sending. A missing value, or a negative value such as -1 (meaning invalid), is passed through unchanged.
       additionalProperties: true
       examples:
         - summary: Student attempted to convert the binary number 11010 to decimal and got it wrong.
@@ -2078,18 +2084,22 @@ components:
             description: Introductory binary and number systems.
           question:
             title: Binary Numbers
-            number: 0
+            number: 1
             guidance: Convert the given binary number to its decimal equivalent.
             content: Convert the following binary number to decimal.
             estimatedTime: 5-10 minutes
             parts:
-              - position: 0
+              - position: 1
                 content: What is $11010_2$ in decimal?
                 answerContent: '26'
-                workedSolutionSections: []
+                workedSolutionSections:
+                  - id: 3f2b6c1e-8a4d-4f7e-9b1a-2c5d7e9f0a11
+                    position: 1
+                    title: Place values
+                    content: $11010_2 = 16 + 8 + 2 = 26$
                 structuredTutorialSections: []
                 responseAreas:
-                  - position: 0
+                  - position: 1
                     responseType: NUMBER
                     answer: 26
                     preResponseText: $11010_2 =$
@@ -2109,7 +2119,7 @@ components:
               description: Title of the set.
             number:
               type: integer
-              description: Ordinal number of the set.
+              description: One-based number of the set within its module, as shown to learners.
             description:
               type:
                 - string
@@ -2159,7 +2169,7 @@ components:
           description: Title of the question.
         number:
           type: integer
-          description: Ordinal number of the question within its set.
+          description: One-based number of the question within its set, as shown to learners (question 2 of set 3 is "3.2").
         guidance:
           type:
             - string
@@ -2186,7 +2196,7 @@ components:
       properties:
         position:
           type: integer
-          description: Zero-based position of this part within the question.
+          description: One-based position of this part within the question (1 is part a).
         content:
           type: string
           description: Part-specific content shown to the learner.
@@ -2194,17 +2204,19 @@ components:
           type: string
           description: Reference answer content for this part.
         workedSolutionSections:
-          type: array
-          description: Optional worked-solution sections for this part. Structure is not standardized.
+          type:
+            - array
+            - 'null'
+          description: Optional worked-solution sections for this part, in order.
           items:
-            type: object
-            additionalProperties: true
+            $ref: '#/components/schemas/ChatSection'
         structuredTutorialSections:
-          type: array
-          description: Optional structured tutorial sections for this part. Structure is not standardized.
+          type:
+            - array
+            - 'null'
+          description: Optional structured tutorial sections for this part, in order.
           items:
-            type: object
-            additionalProperties: true
+            $ref: '#/components/schemas/ChatSection'
         responseAreas:
           type:
             - array
@@ -2221,7 +2233,7 @@ components:
       properties:
         position:
           type: integer
-          description: Zero-based position of this response area within its part.
+          description: One-based position of this response area within its part.
         responseType:
           type: string
           description: Identifier for the kind of response expected (evaluation-function-specific).
@@ -2231,20 +2243,42 @@ components:
         preResponseText:
           type: string
           description: Optional text shown to the learner before they respond.
+    ChatSection:
+      type: object
+      description: |
+        A single worked-solution or structured-tutorial section of a question part. Chat functions use `title` as the section heading and `content` as its text.
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Identifier of the section in Lambda Feedback.
+        position:
+          type: integer
+          description: One-based position of this section within its part.
+        title:
+          type:
+            - string
+            - 'null'
+          description: Optional heading of the section.
+        content:
+          type:
+            - string
+            - 'null'
+          description: Optional text of the section (Markdown with LaTeX).
     ChatTaskProgress:
       type: object
       description: |
-        Lambda Feedback's shape for the core `User.taskProgress` field: the learner's progress on the current question. µEd already has this field (it is open, with no fixed shape), so it is not under `vendorExtensions.x-lf`.
+        Lambda Feedback's shape for the core `User.taskProgress` field: the learner's progress on the current question. µEd already has this field (it is open, with no fixed shape), so it is not under `vendorExtensions.x-lf`. As in ChatContextXLf.yml, positions are one-based.
       examples:
         - timeSpentOnQuestion: 58 minutes
           accessStatus: too much time spent on this question today.
           markedDone: This question is still being worked on.
           currentPart:
-            position: 0
+            position: 1
             timeSpentOnPart: 37 minutes
             markedDone: This part is not marked done.
             responseAreas:
-              - position: 0
+              - position: 1
                 responseType: NUMBER
                 totalSubmissions: 1
                 wrongSubmissions: 1
@@ -2281,7 +2315,7 @@ components:
       properties:
         position:
           type: integer
-          description: Zero-based position of the current part within the question.
+          description: One-based position of the current part within the question (1 is part a).
         timeSpentOnPart:
           type: string
           description: Free-text elapsed time spent on this part (not a fixed duration format).
@@ -2297,7 +2331,7 @@ components:
             properties:
               position:
                 type: integer
-                description: Zero-based position of this response area within the current part.
+                description: One-based position of this response area within the current part.
               responseType:
                 type: string
                 description: Identifier for the kind of response expected (evaluation-function-specific).
@@ -2382,6 +2416,8 @@ components:
             alpha:
               latex: \alpha
               aliases: []
+          submissionContext:
+            submissionsPerStudentPerResponseArea: 2
       properties:
         gradeParams:
           type:
