@@ -1,4 +1,4 @@
-# lf-mued-extensions
+# mued-vendor-spec
 
 Lambda Feedback's own vendor-extension schema fragments for the
 `x-lf` namespace, as used with [µEd-api](https://github.com/mued-api/spec)'s
@@ -108,7 +108,7 @@ It's produced by [`scripts/compose.mjs`](scripts/compose.mjs), which:
 
 ```bash
 npm install
-MUED_SPEC_PATH=../mEd-api/dist/openapi.yml npm run compose   # or omit the env var if mEd-api is checked out as a ../mEd-api sibling
+MUED_SPEC_PATH=../spec/dist/openapi.yml npm run compose   # or omit the env var if mued-api/spec is checked out as a ../spec sibling
 npm run lint:composed
 ```
 

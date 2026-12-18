@@ -18,7 +18,7 @@ const repoRoot = path.resolve(__dirname, "..");
 
 const inputPath = process.env.MUED_SPEC_PATH
   ? path.resolve(process.cwd(), process.env.MUED_SPEC_PATH)
-  : path.resolve(repoRoot, "../mEd-api/dist/openapi.yml");
+  : path.resolve(repoRoot, "../spec/dist/openapi.yml");
 const outputPath = path.resolve(repoRoot, "composed/openapi.yml");
 const schemasDir = path.resolve(repoRoot, "schemas");
 
