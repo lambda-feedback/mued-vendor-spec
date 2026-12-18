@@ -18,10 +18,19 @@ schema fragment in its own repository. See µEd-api's
 for the namespace registry and the full rules.
 
 This repository is Lambda Feedback's own answer to "what does `x-lf`
-actually contain": a concrete, current, as-implemented schema for every
-field Lambda Feedback's `client-backend` adapters
-(`mued.adaptor.ts`, `mued-chat.adapter.ts`) send or expect under the
-`x-lf` namespace today.
+contain". It is the **target** contract for the next shimmy release, which
+adds vendor-extension support across Lambda Feedback: the fields that
+Lambda Feedback's platform, shimmy, the evaluation-function layer and chat
+functions will send and expect under the `x-lf` namespace.
+
+## Status
+
+**No Lambda Feedback component sends or reads `vendorExtensions.x-lf`
+yet.** Today the same data travels in µEd's open (`additionalProperties`)
+slots instead, for example a flat `configuration.params`, top-level
+`Feedback` keys, `context.summary` / `context.question` and
+`user.preference.conversationalStyle`. [`docs/migration.md`](docs/migration.md)
+maps each field from where it goes today to where it goes in `x-lf`.
 
 This repo does not modify or fork µEd-api's spec. It is a standalone
 companion describing one vendor's namespace contents.
@@ -36,46 +45,22 @@ concept, in the same style as µEd-api's own `paths/**/schemas/*.yml`
 | Fragment | Attaches to | Side |
 |---|---|---|
 | `EvaluateConfigurationXLf.yml` (+ `EvaluateCase.yml`, `EvaluateSymbol.yml`) | `EvaluateRequest.configuration.vendorExtensions.x-lf` | request |
-| `FeedbackXLf.yml` | a `Feedback` item's `vendorExtensions.x-lf` (by convention — see note below) | response |
+| `FeedbackXLf.yml` | a `Feedback` item's `vendorExtensions.x-lf` | response |
 | `ChatContextXLf.yml` (+ `ChatQuestion.yml`, `ChatQuestionPart.yml`, `ChatResponseArea.yml`) | `ChatRequest.context.vendorExtensions.x-lf` | request |
 | `ChatUserXLf.yml` (+ `ChatTaskProgress.yml`, `ChatTaskProgressPart.yml`) | `ChatRequest.user.vendorExtensions.x-lf` | request |
-| `ChatMetadataXLf.yml` | `ChatResponse.metadata` directly (not under `vendorExtensions` — see note below) | response |
-
-### Note on `Feedback.vendorExtensions`
-
-µEd-api's `Feedback.yml` does not currently declare a `vendorExtensions`
-$ref of its own. `FeedbackXLf.yml` is written to attach under
-`vendorExtensions.x-lf` for consistency with every other fragment in
-this repo, but until (if ever) µEd-api adds that $ref, LF's fields are
-only guaranteed a home via `Feedback`'s existing open
-(`additionalProperties`) shape.
-
-### Note on `ChatResponse.metadata`
-
-µEd-api's `ChatResponse.yml` declares `metadata` as an already-open
-(`additionalProperties: true`) object with no `vendorExtensions` $ref.
-LF's response-side fields (`summary`, `conversationalStyle`,
-`processingTimeMs`) are documented in `ChatMetadataXLf.yml` as living
-directly under `metadata`, not nested under an `x-lf` key.
+| `ChatMetadataXLf.yml` | `ChatResponse.metadata.vendorExtensions.x-lf` | response |
 
 ## Current limitations
 
-This repo documents Lambda Feedback's *current* wire shape as
-implemented in `client-backend` today — not an aspirational or "fixed"
-version of it. Known gaps, left as-is:
+Known gaps in the target contract, left as they are:
 
 1. **Multiple historical protocol generations.** LF's ecosystem has
    accumulated three overlapping generations of field names for
    conceptually the same data (e.g. `matched_case` vs. `matchedCase`,
-   `is_correct` vs. `awardedPoints`). This repo models only the current
-   generation used by the `mEd-api` adapters
-   (`mued.adaptor.ts` / `mued-chat.adapter.ts`); older generations are
-   out of scope here.
-2. **`Task.title` gap.** µEd-api's `Task` schema requires `title`, but
-   LF's own adapter does not currently set it regardless. This is a gap
-   in LF's `client-backend`, not something this schema repo defines or
-   fixes.
-3. **No stable cross-wire IDs.** Modules, sets, and questions are
+   `is_correct` vs. `awardedPoints`). This repo models only the µEd
+   generation, as it will look once it moves to `x-lf`. Older
+   generations are out of scope here.
+2. **No stable cross-wire IDs.** Modules, sets, and questions are
    identified only by positional array index/number today — there is
    no stable ID that survives reordering or edits. This repo documents
    that as a known limitation of the current shape, not something to
@@ -83,19 +68,16 @@ version of it. Known gaps, left as-is:
 
 ## Versioning
 
-This repo has no formal versioning scheme yet; it tracks LF's
-`client-backend` adapter code as of the date of each commit. If/when
-this repo is published, consider tagging releases that correspond to
-adapter versions.
+This repo has no formal versioning scheme yet. Once the shimmy release
+that adds vendor-extension support ships, tag a release of this repo
+that matches it.
 
 ## Composed spec: µEd-api + x-lf, all in one document
 
 [`composed/openapi.yml`](composed/openapi.yml) is a generated,
 single-file OpenAPI document: µEd-api's full bundled spec with these
-fragments spliced into every `vendorExtensions` attachment point (plus
-`Feedback.vendorExtensions` and `ChatResponse.metadata`, per the two
-conventions noted above). It's a demo/preview artifact, not part of
-µEd-api's canonical spec — µEd-api itself can never bake in one vendor's
+fragments spliced into every `vendorExtensions` attachment point. It's
+a demo/preview artifact, not part of µEd-api's canonical spec — µEd-api itself can never bake in one vendor's
 shape, since `vendorExtensions` has to stay generic for every vendor.
 Open it in Swagger UI, Redocly, or Stoplight to see the full
 "µEd-api + Lambda Feedback" contract in one place. It also adds four
