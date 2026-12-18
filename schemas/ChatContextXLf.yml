@@ -6,6 +6,11 @@ description: >
   is scoped to. Module/set/question have no stable IDs on the wire today
   (see this repo's README, "Current limitations") — only positional
   `number`/`position` values are available.
+  <br><br>
+  Every `number` and `position` in the chat context and task progress is
+  one-based, as shown to learners. Lambda Feedback stores them from 0
+  and adds 1 before sending. A missing value, or a negative value such as
+  -1 (meaning invalid), is passed through unchanged.
 additionalProperties: true
 examples:
   - summary: "Student attempted to convert the binary number 11010 to decimal and got it wrong."
@@ -15,18 +20,22 @@ examples:
       description: Introductory binary and number systems.
     question:
       title: Binary Numbers
-      number: 0
+      number: 1
       guidance: Convert the given binary number to its decimal equivalent.
       content: Convert the following binary number to decimal.
       estimatedTime: 5-10 minutes
       parts:
-        - position: 0
+        - position: 1
           content: "What is $11010_2$ in decimal?"
           answerContent: "26"
-          workedSolutionSections: []
+          workedSolutionSections:
+            - id: 3f2b6c1e-8a4d-4f7e-9b1a-2c5d7e9f0a11
+              position: 1
+              title: Place values
+              content: "$11010_2 = 16 + 8 + 2 = 26$"
           structuredTutorialSections: []
           responseAreas:
-            - position: 0
+            - position: 1
               responseType: NUMBER
               answer: 26
               preResponseText: "$11010_2 =$"
@@ -47,7 +56,7 @@ properties:
         description: Title of the set.
       number:
         type: integer
-        description: Ordinal number of the set.
+        description: One-based number of the set within its module, as shown to learners.
       description:
         type:
           - string

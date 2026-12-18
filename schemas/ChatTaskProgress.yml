@@ -3,17 +3,18 @@ description: >
   Lambda Feedback's shape for the core `User.taskProgress` field: the
   learner's progress on the current question. µEd already has this field
   (it is open, with no fixed shape), so it is not under
-  `vendorExtensions.x-lf`.
+  `vendorExtensions.x-lf`. As in ChatContextXLf.yml, positions are
+  one-based.
 examples:
   - timeSpentOnQuestion: 58 minutes
     accessStatus: too much time spent on this question today.
     markedDone: This question is still being worked on.
     currentPart:
-      position: 0
+      position: 1
       timeSpentOnPart: 37 minutes
       markedDone: This part is not marked done.
       responseAreas:
-        - position: 0
+        - position: 1
           responseType: NUMBER
           totalSubmissions: 1
           wrongSubmissions: 1

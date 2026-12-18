@@ -5,7 +5,7 @@ required:
 properties:
   position:
     type: integer
-    description: Zero-based position of this part within the question.
+    description: One-based position of this part within the question (1 is part a).
   content:
     type: string
     description: Part-specific content shown to the learner.
@@ -13,17 +13,19 @@ properties:
     type: string
     description: Reference answer content for this part.
   workedSolutionSections:
-    type: array
-    description: Optional worked-solution sections for this part. Structure is not standardized.
+    type:
+      - array
+      - "null"
+    description: Optional worked-solution sections for this part, in order.
     items:
-      type: object
-      additionalProperties: true
+      $ref: "./ChatSection.yml"
   structuredTutorialSections:
-    type: array
-    description: Optional structured tutorial sections for this part. Structure is not standardized.
+    type:
+      - array
+      - "null"
+    description: Optional structured tutorial sections for this part, in order.
     items:
-      type: object
-      additionalProperties: true
+      $ref: "./ChatSection.yml"
   responseAreas:
     type:
       - array

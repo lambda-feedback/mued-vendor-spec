@@ -1,0 +1,23 @@
+type: object
+description: >
+  A single worked-solution or structured-tutorial section of a question
+  part. Chat functions use `title` as the section heading and `content`
+  as its text.
+properties:
+  id:
+    type: string
+    format: uuid
+    description: Identifier of the section in Lambda Feedback.
+  position:
+    type: integer
+    description: One-based position of this section within its part.
+  title:
+    type:
+      - string
+      - "null"
+    description: Optional heading of the section.
+  content:
+    type:
+      - string
+      - "null"
+    description: Optional text of the section (Markdown with LaTeX).

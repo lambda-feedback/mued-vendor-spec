@@ -48,7 +48,7 @@ concept, in the same style as µEd-api's own `paths/**/schemas/*.yml`
 |---|---|---|
 | `EvaluateConfigurationXLf.yml` (+ `EvaluateCase.yml`, `EvaluateSymbol.yml`) | `EvaluateRequest.configuration.vendorExtensions.x-lf` | request |
 | `FeedbackXLf.yml` | a `Feedback` item's `vendorExtensions.x-lf` (LaTeX, simplified and preview renderings go in core `Feedback.response` instead) | response |
-| `ChatContextXLf.yml` (+ `ChatQuestion.yml`, `ChatQuestionPart.yml`, `ChatResponseArea.yml`) | `ChatRequest.context.vendorExtensions.x-lf` | request |
+| `ChatContextXLf.yml` (+ `ChatQuestion.yml`, `ChatQuestionPart.yml`, `ChatResponseArea.yml`, `ChatSection.yml`) | `ChatRequest.context.vendorExtensions.x-lf` | request |
 | `UserXLf.yml` | `User.vendorExtensions.x-lf` (on both `/chat` and `/evaluate`) | request |
 | `ChatTaskProgress.yml` (+ `ChatTaskProgressPart.yml`) | core `User.taskProgress` (not under `x-lf`: µEd already has this open field) | request |
 | `ChatMetadataXLf.yml` | `ChatResponse.metadata.vendorExtensions.x-lf` | response |

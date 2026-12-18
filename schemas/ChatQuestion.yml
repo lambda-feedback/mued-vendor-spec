@@ -9,7 +9,7 @@ properties:
     description: Title of the question.
   number:
     type: integer
-    description: Ordinal number of the question within its set.
+    description: One-based number of the question within its set, as shown to learners (question 2 of set 3 is "3.2").
   guidance:
     type:
       - string

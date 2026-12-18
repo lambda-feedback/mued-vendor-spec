@@ -24,6 +24,8 @@ examples:
       alpha:
         latex: "\\alpha"
         aliases: []
+    submissionContext:
+      submissionsPerStudentPerResponseArea: 2
 properties:
   gradeParams:
     type:

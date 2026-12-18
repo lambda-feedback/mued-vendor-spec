@@ -3,7 +3,7 @@ description: A single response area within a question part.
 properties:
   position:
     type: integer
-    description: Zero-based position of this response area within its part.
+    description: One-based position of this response area within its part.
   responseType:
     type: string
     description: Identifier for the kind of response expected (evaluation-function-specific).
