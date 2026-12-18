@@ -121,3 +121,7 @@ repo when it changes. It runs on pushes that touch `schemas/`,
 schedule (and manual `workflow_dispatch`) to pick up upstream
 `mued-api/spec` changes, since a push to that separate repo doesn't
 otherwise trigger this workflow.
+
+## License
+
+[MIT](LICENSE).
