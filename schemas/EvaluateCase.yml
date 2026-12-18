@@ -1,7 +1,10 @@
 type: object
 description: >
   A single grading case: an expected answer to match against, the mark
-  awarded on match, and optional feedback/display metadata.
+  awarded on match, and optional feedback/display metadata. Cases are
+  only checked when the main evaluation marks the submission incorrect.
+  They are tried in order and the first match wins. The matching case's zero-based index
+  is returned as `matchedCase` (see FeedbackXLf.yml).
 required:
   - answer
   - mark
@@ -14,11 +17,16 @@ properties:
     type:
       - string
       - "null"
-    description: Optional feedback text shown when this case matches.
+    description: >
+      Feedback text shown when this case matches. The evaluation layer
+      skips a case that has no `feedback` key, with a warning, so send it
+      even if empty.
   mark:
     type: number
     format: double
-    description: Mark awarded when this case matches.
+    description: >
+      Mark awarded when this case matches. A non-zero mark turns the
+      result correct, zero keeps it incorrect.
   color:
     type:
       - string
@@ -28,5 +36,13 @@ properties:
     type:
       - object
       - "null"
-    description: Optional case-specific parameters passed to the evaluation function.
+    description: >
+      Optional case-specific parameters. They are merged over `gradeParams`
+      when this case is evaluated.
     additionalProperties: true
+    properties:
+      override_eval_feedback:
+        type: boolean
+        description: >
+          If true, the case's feedback is shown together with the
+          evaluation function's own feedback, instead of replacing it.

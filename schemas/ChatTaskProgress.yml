@@ -1,7 +1,7 @@
 type: object
 description: >
-  The learner's progress on the current question, as tracked by LF's
-  client-backend.
+  The learner's progress on the current question, as tracked by Lambda
+  Feedback.
 properties:
   timeSpentOnQuestion:
     type:

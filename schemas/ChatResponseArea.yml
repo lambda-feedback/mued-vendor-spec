@@ -1,9 +1,9 @@
 type: object
-description: A single response area within a question part, or null if the part has none.
+description: A single response area within a question part.
 properties:
   position:
     type: integer
-    description: Ordinal position of this response area within its part.
+    description: Zero-based position of this response area within its part.
   responseType:
     type: string
     description: Identifier for the kind of response expected (evaluation-function-specific).

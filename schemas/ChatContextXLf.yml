@@ -38,11 +38,9 @@ properties:
     type:
       - object
       - "null"
-    description: The problem set the current question belongs to.
-    required:
-      - title
-      - number
-      - description
+    description: >
+      The problem set the current question belongs to. Any field may be
+      missing if the set does not have it.
     properties:
       title:
         type: string
@@ -51,7 +49,9 @@ properties:
         type: integer
         description: Ordinal number of the set.
       description:
-        type: string
+        type:
+          - string
+          - "null"
         description: Description of the set.
   question:
     type:

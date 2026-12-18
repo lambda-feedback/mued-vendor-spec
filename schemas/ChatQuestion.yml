@@ -11,10 +11,14 @@ properties:
     type: integer
     description: Ordinal number of the question within its set.
   guidance:
-    type: string
+    type:
+      - string
+      - "null"
     description: Guidance text shown to the learner for this question.
   content:
-    type: string
+    type:
+      - string
+      - "null"
     description: Top-level question content/prompt.
   estimatedTime:
     type: string

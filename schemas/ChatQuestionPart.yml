@@ -5,7 +5,7 @@ required:
 properties:
   position:
     type: integer
-    description: Ordinal position of this part within the question.
+    description: Zero-based position of this part within the question.
   content:
     type: string
     description: Part-specific content shown to the learner.
@@ -28,6 +28,10 @@ properties:
     type:
       - array
       - "null"
-    description: Response areas contained in this part, or null if this part has none.
+    description: >
+      Response areas contained in this part, or null if this part has none.
+      An individual item may also be null.
     items:
-      $ref: "./ChatResponseArea.yml"
+      oneOf:
+        - $ref: "./ChatResponseArea.yml"
+        - type: "null"

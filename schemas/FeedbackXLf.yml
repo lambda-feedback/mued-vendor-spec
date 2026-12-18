@@ -17,11 +17,12 @@ properties:
   matchedCase:
     type:
       - integer
-      - string
       - "null"
+    minimum: 0
     description: >
-      Index or identifier of the grading case (see EvaluateCase.yml) that
-      matched the submission, if any.
+      Zero-based index, in the request's `cases` array (see
+      EvaluateCase.yml), of the first case that matched the submission.
+      Null or absent if no case matched.
   responseLatex:
     type:
       - string

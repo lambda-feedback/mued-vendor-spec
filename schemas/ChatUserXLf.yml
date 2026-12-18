@@ -3,7 +3,7 @@ description: >
   Lambda Feedback's per-user fields, namespaced under
   `user.vendorExtensions.x-lf` on a Chat request. Carries the learner's
   conversational-style preference and their progress on the current task,
-  as tracked by LF's client-backend.
+  as tracked by Lambda Feedback.
 additionalProperties: true
 examples:
   - conversationalStyle: "Be concise, encouraging, and avoid giving the answer directly."

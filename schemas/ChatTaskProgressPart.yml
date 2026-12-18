@@ -3,7 +3,7 @@ description: Progress detail for the part the learner currently has open.
 properties:
   position:
     type: integer
-    description: Ordinal position of the current part.
+    description: Zero-based position of the current part within the question.
   timeSpentOnPart:
     type: string
     description: Free-text elapsed time spent on this part (not a fixed duration format).
@@ -18,6 +18,9 @@ properties:
     items:
       type: object
       properties:
+        position:
+          type: integer
+          description: Zero-based position of this response area within the current part.
         responseType:
           type: string
           description: Identifier for the kind of response expected (evaluation-function-specific).
